@@ -112,6 +112,16 @@ if (tg?.initData) {
   tg.disableVerticalSwipes?.();
   tg.setHeaderColor?.("#1e1e1e");
   tg.setBackgroundColor?.("#1e1e1e");
+
+  // Bot API 8.0: home screen shortcut
+  const homeBtn = document.getElementById("homeScreenBtn");
+  if (tg.isVersionAtLeast?.("8.0") && tg.checkHomeScreenStatus) {
+    tg.checkHomeScreenStatus((status) => {
+      if (status === "missed" || status === "unknown") homeBtn.classList.remove("hidden");
+    });
+    homeBtn.addEventListener("click", () => tg.addToHomeScreen());
+    tg.onEvent("homeScreenAdded", () => homeBtn.classList.add("hidden"));
+  }
 }
 
 function handleDrop(source, target) {
