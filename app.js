@@ -116,32 +116,6 @@ if (tg?.initData) {
   if (["android", "ios"].includes(tg.platform) && tg.isVersionAtLeast?.("8.0") && !tg.isFullscreen) {
     tg.requestFullscreen();
   }
-
-  // Bot API 8.0: home screen shortcut
-  const homeBtn = document.getElementById("homeScreenBtn");
-  const diag = document.getElementById("tgDiag");
-  const showDiag = (status) => {
-    diag.textContent = `Telegram ${tg.version} · ${tg.platform} · fullscreen: ${tg.isFullscreen} · home screen: ${status}`;
-  };
-  homeBtn.classList.remove("hidden");
-  showDiag("checking…");
-  if (tg.isVersionAtLeast?.("8.0") && tg.checkHomeScreenStatus) {
-    tg.checkHomeScreenStatus((status) => {
-      showDiag(status);
-      if (status === "added") homeBtn.classList.add("hidden");
-    });
-    tg.onEvent("fullscreenChanged", () => showDiag("…"));
-    tg.onEvent("homeScreenAdded", () => {
-      homeBtn.classList.add("hidden");
-      showDiag("added");
-    });
-  } else {
-    showDiag("unsupported (client < 8.0)");
-  }
-  homeBtn.addEventListener("click", () => {
-    if (tg.isVersionAtLeast?.("8.0") && tg.addToHomeScreen) tg.addToHomeScreen();
-    else tg.showAlert?.(`Telegram ${tg.version} не поддерживает ярлыки — обнови приложение.`);
-  });
 }
 
 function handleDrop(source, target) {
