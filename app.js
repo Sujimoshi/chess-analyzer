@@ -80,8 +80,68 @@ board = Chessboard("board", {
   position: liveGame.fen(),
   draggable: true,
   pieceTheme: "vendor/img/chesspieces/wikipedia/{piece}.png",
-  onDragStart: (source, piece) => piece[0] === liveGame.turn() && !liveGame.isGameOver(),
+  onDragStart: (source, piece) => {
+    if (piece[0] !== liveGame.turn() || liveGame.isGameOver()) return false;
+    document.documentElement.classList.add("dragging");
+    return true;
+  },
   onDrop: handleDrop,
+  onSnapEnd: () => document.documentElement.classList.remove("dragging"),
+});
+
+// ---------- touch: no page scroll while interacting with the board ----------
+// chessboard.js binds touchmove on window, which browsers treat as passive, so its preventDefault
+// is ignored and the page scrolls under the dragged piece. Cancel the gesture ourselves.
+let touchOnBoard = false;
+document.addEventListener("touchstart", (e) => { touchOnBoard = !!e.target.closest?.("#boardOuter"); }, { passive: true });
+document.addEventListener("touchmove", (e) => { if (touchOnBoard) e.preventDefault(); }, { passive: false });
+document.addEventListener("touchend", () => { touchOnBoard = false; document.documentElement.classList.remove("dragging"); });
+document.addEventListener("touchcancel", () => { touchOnBoard = false; document.documentElement.classList.remove("dragging"); });
+
+// ---------- tap to select, tap to move ----------
+let selectedSq = null;
+const squareEl = (sq) => document.querySelector(`#board .square-55d63[data-square="${sq}"]`);
+
+function clearSelection() {
+  selectedSq = null;
+  document.querySelectorAll("#board .sel-from, #board .sel-to").forEach((n) => n.classList.remove("sel-from", "sel-to"));
+}
+
+function selectSquare(sq) {
+  clearSelection();
+  const moves = liveGame.moves({ square: sq, verbose: true });
+  if (!moves.length) return false;
+  selectedSq = sq;
+  squareEl(sq)?.classList.add("sel-from");
+  for (const m of moves) squareEl(m.to)?.classList.add("sel-to");
+  return true;
+}
+
+function onSquareTap(sq) {
+  if (liveGame.isGameOver()) return clearSelection();
+  const piece = liveGame.get(sq);
+  const own = piece && piece.color === liveGame.turn();
+  if (selectedSq && sq !== selectedSq) {
+    const from = selectedSq;
+    if (applyMove(from, sq)) return;
+    if (own) return void selectSquare(sq);
+    return clearSelection();
+  }
+  if (selectedSq === sq) return clearSelection();
+  if (own) selectSquare(sq);
+}
+
+let tapStart = null;
+const squareAt = (x, y) => document.elementFromPoint(x, y)?.closest?.("#board .square-55d63")?.dataset.square ?? null;
+document.addEventListener("pointerdown", (e) => {
+  tapStart = e.target.closest?.("#boardOuter") ? { x: e.clientX, y: e.clientY, sq: squareAt(e.clientX, e.clientY) } : null;
+});
+document.addEventListener("pointerup", (e) => {
+  const t = tapStart; tapStart = null;
+  if (!t || !t.sq) return;
+  if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 8) return;
+  if (squareAt(e.clientX, e.clientY) !== t.sq) return;
+  onSquareTap(t.sq);
 });
 
 // Overlay the arrow SVG exactly on chessboard.js's inner board (its size is floor(width/8)*8 + border).
@@ -118,14 +178,16 @@ if (tg?.initData) {
   }
 }
 
-function handleDrop(source, target) {
+// Plays from->to if legal and records it in the line. Returns true on success.
+function applyMove(source, target) {
   let move;
   try {
     // chess.js 1.x throws on illegal moves instead of returning null
     move = liveGame.move({ from: source, to: target, promotion: "q" });
   } catch {
-    return "snapback";
+    return false;
   }
+  clearSelection();
   if (line.sans[currentPly] !== move.san) {
     line = {
       fens: [...line.fens.slice(0, currentPly + 1), liveGame.fen()],
@@ -134,9 +196,17 @@ function handleDrop(source, target) {
     if (freePlay) mainline = line;
   }
   goToPly(currentPly + 1);
+  return true;
+}
+
+function handleDrop(source, target) {
+  document.documentElement.classList.remove("dragging");
+  if (source === target) return "snapback"; // a tap: handled by onSquareTap
+  if (!applyMove(source, target)) return "snapback";
 }
 
 function syncBoard() {
+  clearSelection();
   board.position(liveGame.fen(), true);
   clearArrows();
   variationBadge.classList.toggle("hidden", divergencePly() === null);
