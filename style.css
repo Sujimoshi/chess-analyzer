@@ -18,6 +18,11 @@ body {
 }
 
 .app { max-width: 1280px; margin: 0 auto; padding: 16px; }
+/* Telegram fullscreen: keep content below status bar + Telegram's close/menu buttons */
+.app {
+  padding-top: calc(16px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
+}
 html, body { overflow-x: hidden; }
 
 header h1 { font-size: 20px; margin: 0 0 8px; }
@@ -154,7 +159,11 @@ main { display: flex; gap: 20px; align-items: flex-start; }
 .move-list span.move.var.active { color: #111; }
 
 @media (max-width: 900px) {
-  .app { padding: 8px; }
+  .app {
+    padding: 8px;
+    padding-top: calc(8px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+    padding-bottom: calc(8px + var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
+  }
   #evalBar { width: 18px; flex-basis: 18px; }
   #evalText { font-size: 8px; }
   .board-wrap { gap: 6px; }

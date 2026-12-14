@@ -112,12 +112,16 @@ if (tg?.initData) {
   tg.disableVerticalSwipes?.();
   tg.setHeaderColor?.("#1e1e1e");
   tg.setBackgroundColor?.("#1e1e1e");
+  // Bot API 8.0: true fullscreen on phones (desktop clients would cover the whole monitor)
+  if (["android", "ios"].includes(tg.platform) && tg.isVersionAtLeast?.("8.0") && !tg.isFullscreen) {
+    tg.requestFullscreen();
+  }
 
   // Bot API 8.0: home screen shortcut
   const homeBtn = document.getElementById("homeScreenBtn");
   const diag = document.getElementById("tgDiag");
   const showDiag = (status) => {
-    diag.textContent = `Telegram ${tg.version} · ${tg.platform} · home screen: ${status}`;
+    diag.textContent = `Telegram ${tg.version} · ${tg.platform} · fullscreen: ${tg.isFullscreen} · home screen: ${status}`;
   };
   homeBtn.classList.remove("hidden");
   showDiag("checking…");
@@ -126,6 +130,7 @@ if (tg?.initData) {
       showDiag(status);
       if (status === "added") homeBtn.classList.add("hidden");
     });
+    tg.onEvent("fullscreenChanged", () => showDiag("…"));
     tg.onEvent("homeScreenAdded", () => {
       homeBtn.classList.add("hidden");
       showDiag("added");
