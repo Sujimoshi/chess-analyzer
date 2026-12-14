@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Chess Analyzer</title>
+<link rel="stylesheet" href="vendor/chessboard-1.0.0.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>Chess Analyzer</h1>
+    <div class="pgn-row">
+      <textarea id="pgnInput" placeholder="Вставь PGN сюда и нажми «Загрузить»…"></textarea>
+      <div class="pgn-buttons">
+        <button id="loadPgnBtn">Загрузить PGN</button>
+        <button id="newGameBtn">Новая партия</button>
+        <button id="flipBtn">Повернуть доску</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="board-col">
+      <div class="board-wrap">
+        <div id="evalBar"><div id="evalFill"></div><div id="evalText">0.0</div></div>
+        <div id="boardOuter">
+          <div id="board"></div>
+          <svg id="arrowLayer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button id="navStart" title="В начало">⏮ В начало</button>
+        <button id="navPrev" title="Ход назад">◀ Назад</button>
+        <button id="navNext" title="Ход вперёд">Вперёд ▶</button>
+        <button id="navEnd" title="В конец">В конец ⏭</button>
+        <button id="resetVariationBtn" title="Сбросить вариант, вернуться на основную линию">↩ на линию</button>
+        <span id="variationBadge" class="hidden">вариант (не основная линия)</span>
+      </div>
+    </section>
+
+    <section class="side-col">
+      <div class="panel">
+        <h2>Сила движка</h2>
+        <div class="field">
+          <label>Режим</label>
+          <select id="strengthMode">
+            <option value="max">Максимум (без ограничений)</option>
+            <option value="elo" selected>По Elo</option>
+          </select>
+        </div>
+        <div class="field" id="eloField">
+          <label>Elo движка: <b id="eloValue">1500</b></label>
+          <input type="range" id="eloSlider" min="1320" max="3190" step="10" value="1500">
+        </div>
+        <div class="field">
+          <label>Глубина поиска (макс): <b id="depthValue">16</b></label>
+          <input type="range" id="depthSlider" min="2" max="30" step="1" value="16">
+        </div>
+        <div class="field">
+          <label>Время на ход (мс): <b id="movetimeValue">1000</b></label>
+          <input type="range" id="movetimeSlider" min="100" max="8000" step="100" value="1000">
+        </div>
+        <div class="field">
+          <label>Число вариантов (MultiPV): <b id="multipvValue">3</b></label>
+          <input type="range" id="multipvSlider" min="1" max="5" step="1" value="3">
+        </div>
+        <div class="field checkbox-field">
+          <label><input type="checkbox" id="autoAnalyze" checked> анализировать автоматически при ходе</label>
+        </div>
+        <button id="analyzeBtn">Анализировать позицию</button>
+        <button id="stopBtn" class="secondary">Стоп</button>
+        <div id="engineStatus">движок не запущен</div>
+      </div>
+
+      <div class="panel">
+        <h2>Варианты движка</h2>
+        <ol id="pvList" class="pv-list"></ol>
+      </div>
+
+      <div class="panel">
+        <h2>Ходы</h2>
+        <div id="moveList" class="move-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Лог движка (UCI)</h2>
+        <pre id="engineLog"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/jquery.min.js"></script>
+<script src="vendor/chessboard-1.0.0.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
