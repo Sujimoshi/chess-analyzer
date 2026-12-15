@@ -289,7 +289,14 @@ function renderMoveList() {
     moveListEl.appendChild(span);
     moveListEl.appendChild(document.createTextNode(" "));
   }
-  moveListEl.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  // Scroll only the list itself: scrollIntoView() would also scroll the page to the list.
+  const active = moveListEl.querySelector(".active");
+  if (active) {
+    const top = active.offsetTop - moveListEl.offsetTop;
+    if (top < moveListEl.scrollTop) moveListEl.scrollTop = top;
+    else if (top + active.offsetHeight > moveListEl.scrollTop + moveListEl.clientHeight)
+      moveListEl.scrollTop = top + active.offsetHeight - moveListEl.clientHeight;
+  }
 }
 
 // ---------- engine ----------
